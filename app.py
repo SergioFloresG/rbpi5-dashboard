@@ -282,11 +282,14 @@ def radar_tile(t, z, x, y):
     except Exception:
         abort(502)
     if firme and definitivo:
-        os.makedirs(os.path.dirname(archivo), exist_ok=True)
-        tmp = f"{archivo}.{os.getpid()}.{time.time_ns()}.tmp"
-        with open(tmp, "wb") as f:
-            f.write(datos)
-        os.replace(tmp, archivo)
+        try:
+            os.makedirs(os.path.dirname(archivo), exist_ok=True)
+            tmp = f"{archivo}.{os.getpid()}.{time.time_ns()}.tmp"
+            with open(tmp, "wb") as f:
+                f.write(datos)
+            os.replace(tmp, archivo)
+        except OSError:
+            pass  # sin copia local el tile se sirve igual
     return Response(datos, mimetype="image/png", headers={"Cache-Control": "no-store"})
 
 

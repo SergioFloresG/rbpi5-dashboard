@@ -172,6 +172,7 @@ PRON_ESPERA_SEG = 120
 # publicado llevan uno corto y son provisionales: no se guardan en disco.
 FIRME_MAX_AGE = 7200
 PROVISIONAL_MAX_SEG = 1800
+RADAR_ZOOM_MAX = 7  # zoom nativo de los tiles (maxNativeZoom en radar.js)
 
 
 def _tile(url):
@@ -264,6 +265,8 @@ def radar_tile(t, z, x, y):
         d = _radar_datos()
     except Exception:
         abort(502)
+    if z > RADAR_ZOOM_MAX or max(x, y) >= 2 ** z:
+        abort(404)
     real = next((f for f in d["frames"] if f["time"] == t), None)
     cuadro = real or next((f for f in d["nowcast"] if f["time"] == t), None)
     if not cuadro:
